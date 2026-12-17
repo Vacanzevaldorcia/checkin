@@ -41,12 +41,21 @@ select{width:100%;font:16px Lato;padding:11px 12px;border:1px solid var(--line);
 .note{font-size:13px;color:var(--mut)}
 .msg{font-size:14px;margin-top:8px;min-height:1em;color:var(--err)}
 .hide{display:none}
+.thanks{text-align:center;padding:32px 20px;border:2px solid var(--grn)}
+.thanks .ok{width:76px;height:76px;border-radius:50%;background:var(--grn);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.thanks .ok svg{width:42px;height:42px}
+.thanks h2{display:block;font-size:34px;color:var(--grn);margin:0 0 8px}
+.thanks h2:focus{outline:none}
+.thanks p{margin:0;font-size:18px}
+.thanks .guide{background:var(--bg);border-radius:12px;padding:18px 16px;margin:22px 0;font-size:20px;line-height:1.4;font-weight:700}
+.sent main>:not(#thanks),.sent header p{display:none}
 .wa p{margin:0;font-size:16px;text-align:center}.wa b{white-space:nowrap}
 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .legal p{font-size:13px;color:var(--mut);margin:0 0 8px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:10px}
 .chk input{width:22px;height:22px;flex:none;margin:0}
 .info .note{margin:0 0 12px}
+.info #maxp{margin:-4px 0 0;font-weight:700;color:var(--grn)}
 .nf{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
 .nf label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:14px;font-weight:700}
 .nf .hide{display:none}
@@ -62,6 +71,13 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
   <p data-t="sub">Carica le foto dei documenti di tutti gli ospiti per completare la procedura di check-in</p>
 </header>
 <main>
+  <section class="card thanks hide" id="thanks">
+    <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 tabindex="-1" data-t="th1">Grazie!</h2>
+    <p data-t="th2">Abbiamo ricevuto i tuoi documenti.</p>
+    <p class="guide" data-t="th3">Entro 24 ore riceverai la guida ospiti completa per il tuo soggiorno.</p>
+    <p data-t="th4">A presto, Vacanze Valdorcia</p>
+  </section>
   <section class="card"><h2 data-t="dt">Date del soggiorno</h2>
     <div class="dates">
       <label><span data-t="arr">Data di arrivo</span><input type="date" id="arrivo" required></label>
@@ -82,8 +98,9 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
     <p class="note" data-t="i0">Queste informazioni non sono obbligatorie: le usiamo solo per organizzare al meglio la tua permanenza.</p>
     <div class="nf">
       <label class="full"><span data-t="ca">Seleziona la casa in cui alloggerai</span><select id="casa"><option value="" data-t="cs">Seleziona…</option><option>Villetta la Fortezza</option><option>L'Appaltino</option></select></label>
-      <label><span data-t="i2">Adulti</span><select id="i_adulti" data-max="9" data-min="1"></select></label>
-      <label><span data-t="i3">Bambini</span><select id="i_bambini" data-max="8"></select></label>
+      <label><span data-t="i2">Adulti</span><select id="i_adulti"></select></label>
+      <label><span data-t="i3">Bambini</span><select id="i_bambini"></select></label>
+      <p class="note full hide" id="maxp" aria-live="polite"></p>
       <label id="l_matrimoniali" class="hide"><span data-t="i4">Letti matrimoniali (max 2)</span><select id="i_matrimoniali" data-max="2"></select></label>
       <label id="l_singoli" class="hide"><span data-t="i5">Letti singoli (max 5)</span><select id="i_singoli" data-max="5"></select></label>
     </div>
@@ -119,20 +136,20 @@ const TOKEN = 'vvd-checkin-2026';       // deve essere uguale a TOKEN nello scri
 const MAX_PX = 1600, JPG_Q = 0.8;
 /* ================== */
 
-const T={it:{ec:'Seleziona la casa in cui alloggerai.',ea:'Inserisci la data di arrivo.',ed:'Inserisci una data di partenza successiva all\'arrivo.',du:'Durata del soggiorno',n1:'notte',n2:'notti',front:'Clicca per fotografare fronte documento o prima pagina passaporto',back:'Clicca per fotografare retro documento o seconda pagina passaporto',rm:'Rimuovi',g:'Ospite',e:'Fotografa almeno il fronte di un documento.',fb:'Il browser non permette di condividere le foto: sono state scaricate, inviale a mano su WhatsApp.',ok:'Grazie! A presto.',busy:'Invio in corso…',done:'✅ Documenti ricevuti, grazie! A presto.',fail:'Invio non riuscito: premi "Invia su WhatsApp" per mandarci le foto.',ep:'Conferma di aver letto l\'informativa.'},
- en:{it:'Help us prepare your stay (optional)',i0:'This information is not required: we only use it to make your stay as comfortable as possible.',dt:'Your stay',dep:'Departure date',ed:'Please enter a departure date after your arrival.',du:'Length of stay',n1:'night',n2:'nights',i2:'Adults',i3:'Children',i4:'Double beds (max 2)',i5:'Single beds (max 5)',ca:'Select the house you will be staying in',cs:'Select…',ec:'Please select the house you will be staying in.',i6:'I need a cot',i7:'I need a high chair',to:'Send the photos to',chat:'Open WhatsApp chat',sub:'Upload photos of all guests\' ID documents to complete your check-in',prop:'Property',add:'+ Add guest',up:'Confirm and send',send:'Send via WhatsApp',hint:'Photos are sent securely and directly to your host.',busy:'Sending…',done:'✅ Documents received, thank you! See you soon.',fail:'Upload failed: tap "Send via WhatsApp" to send us the photos.',
+const T={it:{mx:'Massimo # persone in totale (adulti + bambini)',ea:'Inserisci la data di arrivo.',ed:'Inserisci una data di partenza successiva all\'arrivo.',du:'Durata del soggiorno',n1:'notte',n2:'notti',front:'Clicca per fotografare fronte documento o prima pagina passaporto',back:'Clicca per fotografare retro documento o seconda pagina passaporto',rm:'Rimuovi',g:'Ospite',e:'Fotografa almeno il fronte di un documento.',fb:'Il browser non permette di condividere le foto: sono state scaricate, inviale a mano su WhatsApp.',ok:'Grazie! A presto.',busy:'Invio in corso…',done:'✅ Documenti ricevuti, grazie! A presto.',fail:'Invio non riuscito: premi "Invia su WhatsApp" per mandarci le foto.',ep:'Conferma di aver letto l\'informativa.'},
+ en:{th1:'Thank you!',th2:'We have received your documents.',th3:'Within 24 hours you will receive the complete guest guide for your stay.',th4:'See you soon, Vacanze Valdorcia',it:'Help us prepare your stay (optional)',i0:'This information is not required: we only use it to make your stay as comfortable as possible.',dt:'Your stay',dep:'Departure date',ed:'Please enter a departure date after your arrival.',du:'Length of stay',n1:'night',n2:'nights',i2:'Adults',i3:'Children',i4:'Double beds (max 2)',i5:'Single beds (max 5)',ca:'Select the house you will be staying in',cs:'Select…',mx:'Maximum # people in total (adults + children)',i6:'I need a cot',i7:'I need a high chair',to:'Send the photos to',chat:'Open WhatsApp chat',sub:'Upload photos of all guests\' ID documents to complete your check-in',prop:'Property',add:'+ Add guest',up:'Confirm and send',send:'Send via WhatsApp',hint:'Photos are sent securely and directly to your host.',busy:'Sending…',done:'✅ Documents received, thank you! See you soon.',fail:'Upload failed: tap "Send via WhatsApp" to send us the photos.',
   arr:'Arrival date',ea:'Please enter your arrival date.',rm:'Remove',front:'Tap to photograph ID front or passport first page',back:'Tap to photograph ID back or passport second page',g:'Guest',e:'Take at least the front of one ID.',fb:'Your browser cannot share photos: they were downloaded, send them manually in WhatsApp.',ok:'Thank you! See you soon.',ep:'Please confirm you have read the privacy notice.',
   lt:'Privacy notice',
   l1:'Under art. 109 of the Italian Public Security Act (TULPS, R.D. 773/1931) the host must report guest identities to the Police via the Alloggiati Web portal within 24 hours of arrival; data is also used for ISTAT statistics and tourist tax, where applicable.',
   l2:'Data controller: SAMA SRLS. Legal basis: legal obligation (art. 6.1.c GDPR). Providing an ID is mandatory: accommodation cannot be granted without it.',
   l3:'Images are used only for the registration and are NOT stored: they are deleted as soon as Alloggiati Web issues its receipt. The receipt is kept for 5 years.'},
- de:{it:'Helfen Sie uns, Ihren Aufenthalt vorzubereiten (freiwillig)',i0:'Diese Angaben sind freiwillig: Wir verwenden sie nur, um Ihren Aufenthalt bestmöglich vorzubereiten.',dt:'Ihr Aufenthalt',dep:'Abreisedatum',ed:'Bitte geben Sie ein Abreisedatum nach der Anreise ein.',du:'Aufenthaltsdauer',n1:'Nacht',n2:'Nächte',i2:'Erwachsene',i3:'Kinder',i4:'Doppelbetten (max. 2)',i5:'Einzelbetten (max. 5)',ca:'Wählen Sie Ihre Unterkunft',cs:'Auswählen…',ec:'Bitte wählen Sie Ihre Unterkunft aus.',i6:'Ich benötige ein Babybett',i7:'Ich benötige einen Hochstuhl',to:'Fotos senden an',chat:'WhatsApp-Chat öffnen',sub:'Laden Sie Fotos der Ausweisdokumente aller Gäste hoch, um den Check-in abzuschließen',add:'+ Gast hinzufügen',up:'Bestätigen und senden',send:'Über WhatsApp senden',hint:'Die Fotos werden sicher und direkt an Ihren Gastgeber gesendet.',busy:'Wird gesendet…',done:'✅ Dokumente erhalten, vielen Dank! Bis bald.',fail:'Senden fehlgeschlagen: Tippen Sie auf „Über WhatsApp senden“, um uns die Fotos zu schicken.',
+ de:{th1:'Vielen Dank!',th2:'Wir haben Ihre Dokumente erhalten.',th3:'Innerhalb von 24 Stunden erhalten Sie den vollständigen Gästeführer für Ihren Aufenthalt.',th4:'Bis bald, Vacanze Valdorcia',it:'Helfen Sie uns, Ihren Aufenthalt vorzubereiten (freiwillig)',i0:'Diese Angaben sind freiwillig: Wir verwenden sie nur, um Ihren Aufenthalt bestmöglich vorzubereiten.',dt:'Ihr Aufenthalt',dep:'Abreisedatum',ed:'Bitte geben Sie ein Abreisedatum nach der Anreise ein.',du:'Aufenthaltsdauer',n1:'Nacht',n2:'Nächte',i2:'Erwachsene',i3:'Kinder',i4:'Doppelbetten (max. 2)',i5:'Einzelbetten (max. 5)',ca:'Wählen Sie Ihre Unterkunft',cs:'Auswählen…',mx:'Maximal # Personen insgesamt (Erwachsene + Kinder)',i6:'Ich benötige ein Babybett',i7:'Ich benötige einen Hochstuhl',to:'Fotos senden an',chat:'WhatsApp-Chat öffnen',sub:'Laden Sie Fotos der Ausweisdokumente aller Gäste hoch, um den Check-in abzuschließen',add:'+ Gast hinzufügen',up:'Bestätigen und senden',send:'Über WhatsApp senden',hint:'Die Fotos werden sicher und direkt an Ihren Gastgeber gesendet.',busy:'Wird gesendet…',done:'✅ Dokumente erhalten, vielen Dank! Bis bald.',fail:'Senden fehlgeschlagen: Tippen Sie auf „Über WhatsApp senden“, um uns die Fotos zu schicken.',
   arr:'Anreisedatum',ea:'Bitte geben Sie Ihr Anreisedatum ein.',rm:'Entfernen',front:'Tippen, um die Vorderseite des Ausweises oder die erste Passseite zu fotografieren',back:'Tippen, um die Rückseite des Ausweises oder die zweite Passseite zu fotografieren',g:'Gast',e:'Fotografieren Sie mindestens die Vorderseite eines Ausweises.',fb:'Ihr Browser kann keine Fotos teilen: Sie wurden heruntergeladen, senden Sie sie bitte manuell über WhatsApp.',ok:'Vielen Dank! Bis bald.',
   lt:'Datenschutzhinweis',
   l1:'Gemäß Art. 109 des italienischen Gesetzes über die öffentliche Sicherheit (TULPS, R.D. 773/1931) muss der Gastgeber die Identität der Gäste innerhalb von 24 Stunden nach Ankunft über das Portal Alloggiati Web der Polizei melden; die Daten werden auch für ISTAT-Statistiken und gegebenenfalls für die Kurtaxe verwendet.',
   l2:'Verantwortlicher: SAMA SRLS. Rechtsgrundlage: rechtliche Verpflichtung (Art. 6 Abs. 1 lit. c DSGVO). Die Vorlage eines Ausweises ist Pflicht: ohne ihn ist keine Unterkunft möglich.',
   l3:'Die Bilder werden nur für die Meldung verwendet und NICHT gespeichert: sie werden gelöscht, sobald Alloggiati Web die Empfangsbestätigung ausstellt. Die Bestätigung wird 5 Jahre aufbewahrt.'},
- es:{it:'Ayúdanos a preparar tu estancia (opcional)',i0:'Esta información no es obligatoria: la usamos solo para organizar tu estancia lo mejor posible.',dt:'Fechas de la estancia',dep:'Fecha de salida',ed:'Introduce una fecha de salida posterior a la llegada.',du:'Duración de la estancia',n1:'noche',n2:'noches',i2:'Adultos',i3:'Niños',i4:'Camas de matrimonio (máx. 2)',i5:'Camas individuales (máx. 5)',ca:'Selecciona la casa en la que te alojarás',cs:'Selecciona…',ec:'Selecciona la casa en la que te alojarás.',i6:'Necesito una cuna',i7:'Necesito una trona',to:'Envía las fotos al',chat:'Abrir chat de WhatsApp',sub:'Sube las fotos de los documentos de identidad de todos los huéspedes para completar el check-in',add:'+ Añadir huésped',up:'Confirmar y enviar',send:'Enviar por WhatsApp',hint:'Las fotos se envían de forma segura y directamente a tu anfitrión.',busy:'Enviando…',done:'✅ ¡Documentos recibidos, gracias! Hasta pronto.',fail:'Error en el envío: pulsa «Enviar por WhatsApp» para mandarnos las fotos.',
+ es:{th1:'¡Gracias!',th2:'Hemos recibido tus documentos.',th3:'En un plazo de 24 horas recibirás la guía completa para huéspedes para tu estancia.',th4:'Hasta pronto, Vacanze Valdorcia',it:'Ayúdanos a preparar tu estancia (opcional)',i0:'Esta información no es obligatoria: la usamos solo para organizar tu estancia lo mejor posible.',dt:'Fechas de la estancia',dep:'Fecha de salida',ed:'Introduce una fecha de salida posterior a la llegada.',du:'Duración de la estancia',n1:'noche',n2:'noches',i2:'Adultos',i3:'Niños',i4:'Camas de matrimonio (máx. 2)',i5:'Camas individuales (máx. 5)',ca:'Selecciona la casa en la que te alojarás',cs:'Selecciona…',mx:'Máximo # personas en total (adultos + niños)',i6:'Necesito una cuna',i7:'Necesito una trona',to:'Envía las fotos al',chat:'Abrir chat de WhatsApp',sub:'Sube las fotos de los documentos de identidad de todos los huéspedes para completar el check-in',add:'+ Añadir huésped',up:'Confirmar y enviar',send:'Enviar por WhatsApp',hint:'Las fotos se envían de forma segura y directamente a tu anfitrión.',busy:'Enviando…',done:'✅ ¡Documentos recibidos, gracias! Hasta pronto.',fail:'Error en el envío: pulsa «Enviar por WhatsApp» para mandarnos las fotos.',
   arr:'Fecha de llegada',ea:'Introduce tu fecha de llegada.',rm:'Eliminar',front:'Pulsa para fotografiar el anverso del documento o la primera página del pasaporte',back:'Pulsa para fotografiar el reverso del documento o la segunda página del pasaporte',g:'Huésped',e:'Fotografía al menos el anverso de un documento.',fb:'Tu navegador no permite compartir fotos: se han descargado, envíalas manualmente por WhatsApp.',ok:'¡Gracias! Hasta pronto.',
   lt:'Aviso de privacidad',
   l1:'Según el art. 109 de la Ley italiana de Seguridad Pública (TULPS, R.D. 773/1931), el anfitrión debe comunicar la identidad de los huéspedes a la Policía a través del portal Alloggiati Web dentro de las 24 horas siguientes a la llegada; los datos se usan también para las estadísticas del ISTAT y, si procede, para la tasa turística.',
@@ -150,7 +167,7 @@ function apply(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
-  showDur();
+  showDur(); showPeople();
   [...G.children].forEach((g,i)=>{g.querySelector('.gtitle').textContent=`${t('g')} ${i+1}`;g.querySelector('.del').classList.toggle('hide',!i)});
 }
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;apply()});
@@ -178,7 +195,21 @@ function showBeds(){
   if(!c) $('#i_matrimoniali').value='';
   if(!v) $('#i_singoli').value='';
 }
-$('#casa').onchange=showBeds;
+const MAX_PERSONE={'Villetta la Fortezza':9,"L'Appaltino":4};
+function fill(s,min,max){
+  const v=s.value; s.length=0; s.add(new Option('–',''));
+  for(let i=min;i<=max;i++) s.add(new Option(i,i));
+  s.value=v;
+}
+function showPeople(){
+  const c=$('#casa').value, max=MAX_PERSONE[c]||9, a=$('#i_adulti'), b=$('#i_bambini');
+  if(+a.value + +b.value>max){a.value='';b.value=''}
+  fill(a,1,max-b.value); fill(b,0,max-Math.max(1,+a.value));
+  $('#maxp').textContent=t('mx').replace('#',max);
+  $('#maxp').classList.toggle('hide',!c);
+}
+$('#i_adulti').onchange=$('#i_bambini').onchange=showPeople;
+$('#casa').onchange=()=>{showBeds();showPeople()};
 
 async function shrink(f){
   const img=await createImageBitmap(f,{imageOrientation:'from-image'}).catch(()=>null);
@@ -238,7 +269,7 @@ $('#up').onclick=async()=>{
   if(!arr){m.textContent=t('ea');$('#arrivo').focus();return}
   if(!nights()){m.textContent=t('ed');$('#partenza').focus();return}
   if(!guests.length){m.textContent=t('e');return}
-  const step2=(ok)=>{m.style.color=ok?'var(--grn)':'';m.textContent=t(ok?'done':'fail');up.classList.add('hide');if(!ok){$('#chat').href='https://wa.me/'+WA+'?text='+encodeURIComponent(infoText());$('#send').classList.remove('hide');$('#wacard').classList.remove('hide')}else{$('#add').classList.add('hide')}};
+  const step2=(ok)=>{m.style.color=ok?'var(--grn)':'';m.textContent=t(ok?'done':'fail');up.classList.add('hide');if(!ok){$('#chat').href='https://wa.me/'+WA+'?text='+encodeURIComponent(infoText());$('#send').classList.remove('hide');$('#wacard').classList.remove('hide')}else{document.body.classList.add('sent');$('#thanks').classList.remove('hide');scrollTo(0,0);$('#thanks h2').focus({preventScroll:true})}};
   if(!SCRIPT_URL){step2(false);return}
   up.disabled=true;m.style.color='var(--mut)';m.textContent=t('busy');
   try{
